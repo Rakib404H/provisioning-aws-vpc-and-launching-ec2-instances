@@ -39,6 +39,10 @@ The lab uses:
    - DNS hostnames: enabled
    - DNS resolution: enabled
 
+![Rakibs-vpc-1 resource map](docs/screenshots/vpc-resource-map.png)
+
+The resource map shows `public-subnet`, `private-subnet`, `public-rt`, `private-rt`, `my-IGW`, and `my-NGW` connected inside `Rakibs-vpc-1`.
+
 ## 2. Create subnets
 
 Create these subnets in the VPC and availability zone `ap-southeast-1a`:
@@ -68,14 +72,14 @@ The private instance uses the NAT gateway for outbound internet access, includin
 
 ### Public route table
 
-Create a public route table and:
+Create `public-rt` and:
 
 - Add route `0.0.0.0/0 -> Internet Gateway`
 - Associate it with `10.0.2.0/24`
 
 ### Private route table
 
-Create a private route table and:
+Create `private-rt` and:
 
 - Add route `0.0.0.0/0 -> NAT Gateway`
 - Associate it with `10.0.1.0/24`
@@ -93,7 +97,7 @@ Name: `allow ssh`
 
 ### MySQL security group
 
-Name: `mysql-lab-mysql-sg`
+Use `allow ssh` for the MySQL instance and add the MySQL rule below:
 
 | Direction | Protocol | Port | Source |
 | --- | --- | --- | --- |
@@ -120,10 +124,18 @@ Do not expose SSH or MySQL directly to `0.0.0.0/0`.
 - Instance type: `t3.micro` or the smallest allowed instance type
 - Subnet: private subnet
 - Public IPv4: disabled
-- Security group: `mysql-lab-mysql-sg`
+- Security group: `allow ssh`
 - Key pair: `MySQL-server.pem`
 
+![MySQL-server instance launch](docs/screenshots/launch-mysql-server.png)
+
+![MySQL-server launch settings](docs/screenshots/mysql-launch-settings.png)
+
 Record the bastion public IP and MySQL private IP from the EC2 console.
+
+![Running EC2 instances](docs/screenshots/ec2-instances-running.png)
+
+The public IP shown in these screenshots belongs to a temporary practice account and is not sensitive.
 
 ## 8. Connect through the bastion
 
@@ -145,6 +157,8 @@ Connect to the bastion:
 ```bash
 ssh -i public-server.pem ubuntu@<BASTION_PUBLIC_IP>
 ```
+
+![Bastion SSH connection](docs/screenshots/bastion-terminal.png)
 
 On the bastion, protect the copied MySQL key and connect to the private instance:
 
@@ -181,6 +195,8 @@ sudo apt install -y docker-ce docker-ce-cli containerd.io \
 sudo systemctl enable --now docker
 sudo docker compose version
 ```
+
+![Private MySQL host update](docs/screenshots/mysql-host-update.png)
 
 ## 10. Deploy MySQL with Docker Compose
 
