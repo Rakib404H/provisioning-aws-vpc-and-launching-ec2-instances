@@ -6,20 +6,7 @@ This guide is based on the practice lab captured in [sample.md](sample.md).
 
 ## Architecture
 
-```mermaid
-flowchart LR
-    User[Your computer]
-    IGW[Internet gateway]
-    NAT[NAT gateway]
-    Bastion[Bastion host<br/>Public subnet<br/>10.0.2.0/24]
-    MySQL[MySQL EC2 + Docker<br/>Private subnet<br/>10.0.1.0/24]
-
-    User -->|SSH 22| IGW
-    IGW --> Bastion
-    Bastion -->|SSH 22| MySQL
-    MySQL -->|Outbound| NAT
-    NAT --> IGW
-```
+![AWS private MySQL lab architecture](docs/architecture.svg)
 
 The lab uses:
 

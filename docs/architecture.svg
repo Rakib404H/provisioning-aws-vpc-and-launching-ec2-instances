@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520" role="img" aria-labelledby="title description">
+  <title id="title">AWS private MySQL lab architecture</title>
+  <desc id="description">Your computer connects through an internet gateway to a public subnet bastion, then by SSH to a private MySQL instance. The private instance uses a NAT gateway for outbound internet access.</desc>
+  <defs>
+    <style>
+      .box { fill: #161b22; stroke: #30363d; stroke-width: 2; }
+      .label { fill: #f0f6fc; font: 600 20px system-ui, sans-serif; }
+      .small { fill: #8b949e; font: 16px system-ui, sans-serif; }
+      .route { fill: none; stroke: #58a6ff; stroke-width: 3; marker-end: url(#arrow); }
+      .outbound { stroke: #3fb950; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#58a6ff"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="520" fill="#0d1117"/>
+  <text x="600" y="48" text-anchor="middle" class="label">AWS private MySQL lab</text>
+
+  <rect x="40" y="205" width="180" height="110" rx="12" class="box"/>
+  <text x="130" y="250" text-anchor="middle" class="label">Your computer</text>
+  <text x="130" y="280" text-anchor="middle" class="small">SSH client</text>
+
+  <rect x="280" y="205" width="180" height="110" rx="12" class="box"/>
+  <text x="370" y="250" text-anchor="middle" class="label">Internet gateway</text>
+  <text x="370" y="280" text-anchor="middle" class="small">Public network entry</text>
+
+  <rect x="520" y="145" width="250" height="230" rx="12" class="box"/>
+  <text x="645" y="185" text-anchor="middle" class="label">Public subnet</text>
+  <text x="645" y="215" text-anchor="middle" class="small">10.0.2.0/24</text>
+  <rect x="555" y="245" width="180" height="95" rx="10" fill="#21262d" stroke="#58a6ff"/>
+  <text x="645" y="278" text-anchor="middle" class="label">Bastion host</text>
+  <text x="645" y="307" text-anchor="middle" class="small">Ubuntu 24.04 · SSH 22</text>
+
+  <rect x="830" y="145" width="330" height="230" rx="12" class="box"/>
+  <text x="995" y="185" text-anchor="middle" class="label">Private subnet</text>
+  <text x="995" y="215" text-anchor="middle" class="small">10.0.1.0/24 · no public IP</text>
+  <rect x="875" y="245" width="240" height="95" rx="10" fill="#21262d" stroke="#3fb950"/>
+  <text x="995" y="278" text-anchor="middle" class="label">MySQL EC2 + Docker</text>
+  <text x="995" y="307" text-anchor="middle" class="small">Ubuntu 24.04 · MySQL 8.4</text>
+
+  <rect x="830" y="405" width="330" height="75" rx="12" class="box"/>
+  <text x="995" y="438" text-anchor="middle" class="label">NAT gateway</text>
+  <text x="995" y="465" text-anchor="middle" class="small">Private subnet outbound access</text>
+
+  <path d="M220 260 H280" class="route"/>
+  <path d="M460 260 H520" class="route"/>
+  <path d="M735 292 H875" class="route"/>
+  <path d="M995 340 V405" class="route outbound" marker-end="url(#arrow)"/>
+
+  <text x="250" y="245" text-anchor="middle" class="small">SSH 22</text>
+  <text x="490" y="245" text-anchor="middle" class="small">Public route</text>
+  <text x="805" y="275" text-anchor="middle" class="small">SSH 22</text>
+  <text x="1020" y="380" class="small">Outbound</text>
+</svg>
