@@ -1,0 +1,17 @@
+services:
+  db:
+    image: mysql:latest
+    container_name: mysql-db
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: "replace-with-a-strong-root-password"
+      MYSQL_DATABASE: "poridhi"
+      MYSQL_USER: "poridhi_user"
+      MYSQL_PASSWORD: "replace-with-a-strong-user-password"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+
+volumes:
+  mysql_data:
