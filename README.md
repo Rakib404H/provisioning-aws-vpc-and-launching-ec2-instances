@@ -4,7 +4,7 @@ A hands-on lab for building a secure AWS network and running MySQL on an EC2 ins
 
 ## Architecture
 
-![AWS private MySQL network diagram](docs/screenshots/network-diagram.png)
+![AWS private MySQL network diagram](docs/screenshots/network-diagram.svg)
 
 *The public IP shown in the lab screenshot is from a temporary practice account and is not sensitive.*
 

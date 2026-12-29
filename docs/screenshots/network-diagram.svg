@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="760" viewBox="0 0 1600 760" role="img" aria-labelledby="title desc">
+  <title id="title">Rakibs-vpc-1 network architecture</title>
+  <desc id="desc">Your computer connects over SSH to a public server in public-subnet 10.0.1.0/24 through the internet gateway. The public server connects over SSH to the private MySQL server in private-subnet 10.0.2.0/24. The private MySQL server uses the NAT gateway for outbound internet access.</desc>
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .title { fill: #f0f6fc; font: 700 34px system-ui, sans-serif; }
+      .box { fill: #161b22; stroke: #30363d; stroke-width: 3; }
+      .subnet { fill: #0d1117; stroke: #58a6ff; stroke-width: 4; }
+      .private-subnet { stroke: #3fb950; }
+      .name { fill: #f0f6fc; font: 700 25px system-ui, sans-serif; }
+      .detail { fill: #c9d1d9; font: 18px system-ui, sans-serif; }
+      .muted { fill: #8b949e; font: 17px system-ui, sans-serif; }
+      .route { fill: none; stroke: #58a6ff; stroke-width: 5; marker-end: url(#arrow); }
+      .ssh { stroke: #d29922; }
+      .outbound { stroke: #3fb950; }
+      .arrow-label { fill: #f0f6fc; font: 700 18px system-ui, sans-serif; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#58a6ff"/>
+    </marker>
+  </defs>
+
+  <rect width="1600" height="760" class="bg"/>
+  <text x="64" y="70" class="title">Rakibs-vpc-1 — MySQL private subnet architecture</text>
+  <line x1="64" y1="92" x2="1536" y2="92" stroke="#30363d" stroke-width="2"/>
+
+  <rect x="64" y="300" width="220" height="150" rx="18" class="box"/>
+  <text x="174" y="352" text-anchor="middle" class="name">Your computer</text>
+  <text x="174" y="388" text-anchor="middle" class="detail">SSH client</text>
+  <text x="174" y="420" text-anchor="middle" class="muted">public-server.pem</text>
+
+  <rect x="344" y="300" width="230" height="150" rx="18" class="box"/>
+  <text x="459" y="352" text-anchor="middle" class="name">my-IGW</text>
+  <text x="459" y="388" text-anchor="middle" class="detail">Internet gateway</text>
+  <text x="459" y="420" text-anchor="middle" class="muted">Public internet entry</text>
+
+  <rect x="640" y="170" width="410" height="370" rx="24" class="subnet"/>
+  <text x="845" y="218" text-anchor="middle" class="name">public-subnet</text>
+  <text x="845" y="250" text-anchor="middle" class="detail">10.0.1.0/24 · Auto-assign public IPv4: enabled</text>
+
+  <rect x="700" y="292" width="290" height="175" rx="18" class="box"/>
+  <text x="845" y="342" text-anchor="middle" class="name">Public server</text>
+  <text x="845" y="378" text-anchor="middle" class="detail">Ubuntu 24.04 · t2.micro</text>
+  <text x="845" y="412" text-anchor="middle" class="muted">public-server.pem</text>
+  <text x="845" y="440" text-anchor="middle" class="muted">Public IPv4 enabled</text>
+
+  <rect x="1110" y="170" width="426" height="370" rx="24" class="subnet private-subnet"/>
+  <text x="1323" y="218" text-anchor="middle" class="name">private-subnet</text>
+  <text x="1323" y="250" text-anchor="middle" class="detail">10.0.2.0/24 · Auto-assign public IPv4: disabled</text>
+
+  <rect x="1165" y="292" width="316" height="175" rx="18" class="box"/>
+  <text x="1323" y="342" text-anchor="middle" class="name">MySQL server</text>
+  <text x="1323" y="378" text-anchor="middle" class="detail">Ubuntu 24.04 · t2.micro</text>
+  <text x="1323" y="412" text-anchor="middle" class="muted">MySQL-server.pem</text>
+  <text x="1323" y="440" text-anchor="middle" class="muted">Docker + MySQL · Private IP only</text>
+
+  <rect x="1110" y="610" width="426" height="90" rx="18" class="box"/>
+  <text x="1323" y="649" text-anchor="middle" class="name">my-NGW</text>
+  <text x="1323" y="681" text-anchor="middle" class="detail">NAT gateway · private subnet outbound internet</text>
+
+  <path d="M284 375 H344" class="route ssh"/>
+  <path d="M574 375 H700" class="route ssh"/>
+  <path d="M990 375 H1165" class="route ssh"/>
+  <path d="M1323 467 V610" class="route outbound"/>
+
+  <text x="314" y="350" text-anchor="middle" class="arrow-label">SSH 22</text>
+  <text x="637" y="350" text-anchor="middle" class="arrow-label">Public route</text>
+  <text x="1077" y="350" text-anchor="middle" class="arrow-label">SSH 22</text>
+  <text x="1350" y="545" class="arrow-label">Outbound</text>
+</svg>
