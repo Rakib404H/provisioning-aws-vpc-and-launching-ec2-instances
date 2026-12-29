@@ -2,22 +2,22 @@
 
 A hands-on lab for building a secure AWS network and running MySQL on an EC2 instance using Docker Compose. The database instance is placed in a private subnet, while SSH access is provided through a bastion host in a public subnet.
 
-This guide is based on the practice lab captured in [sample.md](sample.md).
-
 ## Architecture
 
-![AWS private MySQL lab architecture](docs/architecture.svg)
+![AWS private MySQL network diagram](docs/screenshots/aws-private-mysql-network.png)
+
+*The public IP shown in the lab screenshot is from a temporary practice account and is not sensitive.*
 
 The lab uses:
 
-- VPC: `10.0.0.0/16`
-- Public subnet: `10.0.2.0/24`, availability zone `ap-southeast-1a`
-- Private subnet: `10.0.1.0/24`, availability zone `ap-southeast-1a`
-- Internet gateway for public subnet internet access
-- NAT gateway for private subnet package updates and outbound access
+- VPC: `Rakibs-vpc-1`
+- Public subnet: `public-subnet`, CIDR `10.0.2.0/24`, availability zone `ap-southeast-1a`
+- Private subnet: `private-subnet`, CIDR `10.0.1.0/24`, availability zone `ap-southeast-1a`
+- Internet gateway: `my-IGW`
+- NAT gateway: `my-NGW`
 - Bastion EC2 instance running Ubuntu 24.04
 - Private MySQL EC2 instance running Ubuntu 24.04
-- Docker and Docker Compose running MySQL 8.4
+- Docker and Docker Compose running MySQL
 - An encrypted Docker volume for persistent database data
 
 > The private instance receives no public IPv4 address. It can be reached only through the bastion.
@@ -26,7 +26,7 @@ The lab uses:
 
 - An AWS account with permission to create VPC, EC2, networking, and security group resources
 - AWS Management Console access
-- A key pair saved locally as `my-key.pem`
+- Key pairs saved locally as `public-server.pem` and `MySQL-server.pem`
 - A public IP address or approved CIDR for bastion SSH access
 - A client terminal with SSH and SCP
 
@@ -34,7 +34,7 @@ The lab uses:
 
 1. Open **VPC > Your VPCs**.
 2. Create a VPC with:
-   - Name: `mysql-lab-vpc`
+   - Name: `Rakibs-vpc-1`
    - IPv4 CIDR: `10.0.0.0/16`
    - DNS hostnames: enabled
    - DNS resolution: enabled
@@ -45,15 +45,15 @@ Create these subnets in the VPC and availability zone `ap-southeast-1a`:
 
 | Subnet | CIDR | Public IPv4 |
 | --- | --- | --- |
-| Public | `10.0.2.0/24` | Enabled |
-| Private | `10.0.1.0/24` | Disabled |
+| Public: `public-subnet` | `10.0.2.0/24` | Enabled |
+| Private: `private-subnet` | `10.0.1.0/24` | Disabled |
 
 The public subnet is used by the bastion. The private subnet is used by the MySQL instance.
 
 ## 3. Create and attach an internet gateway
 
-1. Create an internet gateway named `mysql-lab-igw`.
-2. Attach it to `mysql-lab-vpc`.
+1. Create an internet gateway named `my-IGW`.
+2. Attach it to `Rakibs-vpc-1`.
 
 ## 4. Create the NAT gateway
 
@@ -68,14 +68,14 @@ The private instance uses the NAT gateway for outbound internet access, includin
 
 ### Public route table
 
-Create `mysql-lab-public-rt` and:
+Create a public route table and:
 
 - Add route `0.0.0.0/0 -> Internet Gateway`
 - Associate it with `10.0.2.0/24`
 
 ### Private route table
 
-Create `mysql-lab-private-rt` and:
+Create a private route table and:
 
 - Add route `0.0.0.0/0 -> NAT Gateway`
 - Associate it with `10.0.1.0/24`
@@ -84,7 +84,7 @@ Create `mysql-lab-private-rt` and:
 
 ### Bastion security group
 
-Name: `mysql-lab-bastion-sg`
+Name: `allow ssh`
 
 | Direction | Protocol | Port | Source |
 | --- | --- | --- | --- |
@@ -111,8 +111,8 @@ Do not expose SSH or MySQL directly to `0.0.0.0/0`.
 - Instance type: `t3.micro` or the smallest allowed instance type
 - Subnet: public subnet
 - Public IPv4: enabled
-- Security group: `mysql-lab-bastion-sg`
-- Key pair: `my-key`
+- Security group: `allow ssh`
+- Key pair: `public-server.pem`
 
 ### MySQL host
 
@@ -121,7 +121,7 @@ Do not expose SSH or MySQL directly to `0.0.0.0/0`.
 - Subnet: private subnet
 - Public IPv4: disabled
 - Security group: `mysql-lab-mysql-sg`
-- Key pair: `my-key`
+- Key pair: `MySQL-server.pem`
 
 Record the bastion public IP and MySQL private IP from the EC2 console.
 
@@ -130,26 +130,27 @@ Record the bastion public IP and MySQL private IP from the EC2 console.
 Protect the local key:
 
 ```bash
-chmod 400 my-key.pem
+chmod 400 public-server.pem
 ```
 
-Copy the key to the bastion:
+Copy both key files to the bastion:
 
 ```bash
-scp -i my-key.pem my-key.pem ubuntu@<BASTION_PUBLIC_IP>:~
+scp -i public-server.pem public-server.pem ubuntu@<BASTION_PUBLIC_IP>:~
+scp -i public-server.pem MySQL-server.pem ubuntu@<BASTION_PUBLIC_IP>:~
 ```
 
 Connect to the bastion:
 
 ```bash
-ssh -i my-key.pem ubuntu@<BASTION_PUBLIC_IP>
+ssh -i public-server.pem ubuntu@<BASTION_PUBLIC_IP>
 ```
 
-On the bastion, protect the copied key and connect to the private instance:
+On the bastion, protect the copied MySQL key and connect to the private instance:
 
 ```bash
-chmod 400 my-key.pem
-ssh -i my-key.pem ubuntu@<MYSQL_PRIVATE_IP>
+chmod 400 MySQL-server.pem
+ssh -i MySQL-server.pem ubuntu@<MYSQL_PRIVATE_IP>
 ```
 
 The private instance should not have a public IP and is reachable only through this bastion path.
@@ -195,7 +196,7 @@ Use this configuration:
 ```yaml
 services:
   db:
-    image: mysql:8.4
+    image:     mysql:latest
     container_name: mysql-db
     restart: unless-stopped
     environment:
@@ -278,7 +279,3 @@ Delete resources in an order that avoids dependency errors:
 8. Delete the VPC.
 
 Stop or remove MySQL data only after confirming backups are no longer needed.
-
-## Source
-
-The original practice notes and screenshots are retained in [sample.md](sample.md). This README organizes those notes into a complete lab workflow.
