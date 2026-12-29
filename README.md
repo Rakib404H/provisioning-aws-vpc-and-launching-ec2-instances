@@ -129,11 +129,13 @@ Do not expose SSH or MySQL directly to `0.0.0.0/0`.
 
 ![MySQL-server launch settings](docs/screenshots/mysql-launch-settings.png)
 
-Record the public server public IP and MySQL server private IP from the EC2 console.
+Use the public server IP `47.129.242.87` and MySQL server private IP `10.0.2.186` for this practice environment.
 
 ![Running EC2 instances](docs/screenshots/ec2-instances-running.png)
 
 The public IP shown in these screenshots belongs to a temporary practice account and is not sensitive.
+
+The public IP and private IP above are sample values from this lab run. Update them when recreating the lab.
 
 ## 8. Connect through the public server
 
@@ -146,13 +148,13 @@ chmod 400 public-server.pem
 Copy `MySQL-server.pem` to the public server:
 
 ```bash
-scp -i public-server.pem MySQL-server.pem ubuntu@<PUBLIC_SERVER_PUBLIC_IP>:~
+scp -i public-server.pem MySQL-server.pem ubuntu@47.129.242.87:~
 ```
 
 Connect to the public server:
 
 ```bash
-ssh -i public-server.pem ubuntu@<PUBLIC_SERVER_PUBLIC_IP>
+ssh -i public-server.pem ubuntu@47.129.242.87
 ```
 
 ![Public server SSH connection](docs/screenshots/public-server-terminal.png)
@@ -161,7 +163,7 @@ On the public server, protect the copied MySQL key and connect to the private My
 
 ```bash
 chmod 400 MySQL-server.pem
-ssh -i MySQL-server.pem ubuntu@<MYSQL_PRIVATE_IP>
+ssh -i MySQL-server.pem ubuntu@10.0.2.186
 ```
 
 The MySQL server should not have a public IP and is reachable only through the public server.
@@ -200,19 +202,19 @@ sudo docker compose version
 Copy the repository's root `docker-compose.yml` to the public server:
 
 ```bash
-scp -i public-server.pem docker-compose.yml ubuntu@<PUBLIC_SERVER_PUBLIC_IP>:~
+scp -i public-server.pem docker-compose.yml ubuntu@47.129.242.87:~
 ```
 
 On the public server, copy the Compose file to the MySQL server:
 
 ```bash
-scp -i MySQL-server.pem docker-compose.yml ubuntu@<MYSQL_PRIVATE_IP>:~
+scp -i MySQL-server.pem docker-compose.yml ubuntu@10.0.2.186:~
 ```
 
 SSH to the MySQL server from the public server:
 
 ```bash
-ssh -i MySQL-server.pem ubuntu@<MYSQL_PRIVATE_IP>
+ssh -i MySQL-server.pem ubuntu@10.0.2.186
 ```
 
 On the MySQL server, move the file to `/opt/mysql` and start MySQL:
@@ -237,8 +239,6 @@ sudo docker exec -it mysql-db \
   mysql -u poridhi_user -p
 ```
 
-Enter `poridhi_user`'s password, then run:
-
 ```sql
 SELECT VERSION();
 SHOW DATABASES;
@@ -260,26 +260,6 @@ To inspect the container logs:
 sudo docker logs mysql-db
 ```
 
-## 12. Operational checks
+## 12. Result
 
-- Confirm the private instance has no public IPv4 address.
-- Confirm the private route table sends `0.0.0.0/0` to the NAT gateway.
-- Confirm the public route table sends `0.0.0.0/0` to the internet gateway.
-- Confirm the public server security group permits only approved SSH source addresses.
-- Confirm MySQL port `3306` is not open to the internet.
-- Back up the Docker volume before deleting or replacing the host.
-
-## 13. Cleanup
-
-Delete resources in an order that avoids dependency errors:
-
-1. Terminate the EC2 instances.
-2. Delete the NAT gateway and wait for deletion.
-3. Release the NAT Elastic IP.
-4. Delete subnet route table associations and the route tables.
-5. Delete subnets.
-6. Detach and delete the internet gateway.
-7. Delete security groups.
-8. Delete the VPC.
-
-Stop or remove MySQL data only after confirming backups are no longer needed.
+The deployed setup demonstrates a public EC2 entry point, a private MySQL EC2 instance, Docker-based MySQL deployment, persistent storage, and secure SSH access through the public server.
